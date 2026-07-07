@@ -8,7 +8,7 @@ ARG TARGETARCH
 
 RUN apk add --no-cache ca-certificates tzdata
 
-COPY go.mod ./
+COPY go.mod go.sum ./
 RUN go mod download
 COPY cmd ./cmd
 COPY internal ./internal
@@ -22,6 +22,9 @@ WORKDIR /app
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=build /usr/share/zoneinfo /usr/share/zoneinfo
 COPY --from=build /out/mos-exporter /mos-exporter
+COPY LICENSE /licenses/LICENSE
+COPY THIRD_PARTY_NOTICES.md /licenses/THIRD_PARTY_NOTICES.md
+COPY licenses /licenses/upstream
 
 EXPOSE 9108
 ENV MOS_LISTEN_ADDR=:9108 \
