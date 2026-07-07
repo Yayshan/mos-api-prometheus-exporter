@@ -1,0 +1,127 @@
+base_url: "http://mos.local/api/v1"
+poll_interval: 15s
+listen_addr: ":9108"
+http_timeout: 5s
+
+# optional: limit which targets are active
+enabled_targets:
+  - smartrate
+  - cpu
+  - memory
+  - network
+  - temperatures
+
+auth:
+  # supported: bearer, header, basic
+  type: bearer
+  header: Authorization
+  token: "${MOS_API_TOKEN}"
+
+metrics_auth:
+  # optional for /metrics only: none, bearer, header, basic
+  type: none
+  header: Authorization
+  token: ""
+  user: ""
+  pass: ""
+
+tls:
+  insecure_skip_verify: false
+
+static_labels:
+  instance: mos
+  site: default
+
+targets:
+  - name: smartrate
+    path: /smartrate
+    method: GET
+    metrics:
+      - name: mos_smartrate
+        help: Current MOS smartrate value.
+        value_path: current
+        value_type: gauge
+      - name: mos_smartrate_min
+        help: Minimum observed smartrate returned by the endpoint.
+        value_path: min
+        value_type: gauge
+      - name: mos_smartrate_max
+        help: Maximum observed smartrate returned by the endpoint.
+        value_path: max
+        value_type: gauge
+
+  - name: cpu
+    path: /system/cpu
+    method: GET
+    metrics:
+      - name: mos_cpu_usage_percent
+        help: CPU usage in percent.
+        value_path: usage_percent
+        value_type: gauge
+      - name: mos_cpu_load_1
+        help: 1 minute load average.
+        value_path: load[0]
+        value_type: gauge
+      - name: mos_cpu_temperature_celsius
+        help: CPU temperature in celsius.
+        value_path: temperature_celsius
+        value_type: gauge
+
+  - name: memory
+    path: /system/memory
+    method: GET
+    metrics:
+      - name: mos_memory_total_bytes
+        help: Total memory in bytes.
+        value_path: total_bytes
+        value_type: gauge
+      - name: mos_memory_used_bytes
+        help: Used memory in bytes.
+        value_path: used_bytes
+        value_type: gauge
+      - name: mos_memory_free_bytes
+        help: Free memory in bytes.
+        value_path: free_bytes
+        value_type: gauge
+
+  - name: network
+    path: /system/network
+    method: GET
+    items_path: interfaces
+    metrics:
+      - name: mos_network_rx_bytes_total
+        help: Total received bytes per interface.
+        value_path: rx_bytes
+        value_type: counter
+        labels:
+          - name: iface
+            path: name
+      - name: mos_network_tx_bytes_total
+        help: Total transmitted bytes per interface.
+        value_path: tx_bytes
+        value_type: counter
+        labels:
+          - name: iface
+            path: name
+      - name: mos_network_link_up
+        help: 1 if the interface is up, else 0.
+        value_path: link_up
+        value_type: gauge
+        labels:
+          - name: iface
+            path: name
+
+  - name: temperatures
+    path: /system/temperatures
+    method: GET
+    items_path: sensors
+    metrics:
+      - name: mos_temperature_celsius
+        help: Temperature per sensor in celsius.
+        value_path: value_celsius
+        value_type: gauge
+        labels:
+          - name: sensor
+            path: name
+          - name: location
+            path: location

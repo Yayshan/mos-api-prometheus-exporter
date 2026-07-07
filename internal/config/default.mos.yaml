@@ -1,0 +1,668 @@
+base_url: "${MOS_API_BASE_URL}"
+poll_interval: ${MOS_POLL_INTERVAL}
+listen_addr: "${MOS_LISTEN_ADDR}"
+http_timeout: ${MOS_HTTP_TIMEOUT}
+
+enabled_targets:
+  - system_load
+  - cpu_cores
+  - network_load
+  - system_memory
+  - network_interfaces
+  - disks
+  - disk_smart_summary
+  - disk_smart_attributes
+  - pools
+  - docker_summary
+  - lxc_summary
+  - vm_summary
+
+auth:
+  type: bearer
+  header: Authorization
+  token: "${MOS_API_TOKEN}"
+
+metrics_auth:
+  type: "${MOS_METRICS_AUTH_TYPE}"
+  header: "${MOS_METRICS_AUTH_HEADER}"
+  token: "${MOS_METRICS_AUTH_TOKEN}"
+  user: "${MOS_METRICS_AUTH_USER}"
+  pass: "${MOS_METRICS_AUTH_PASS}"
+
+tls:
+  insecure_skip_verify: false
+
+static_labels:
+  instance: "${MOS_INSTANCE}"
+  site: "${MOS_SITE}"
+
+targets:
+  - name: system_load
+    path: /system/load
+    method: GET
+    metrics:
+      - name: mos_cpu_load_percent
+        help: Overall CPU load percentage from /system/load.
+        value_path: cpu.load
+        value_type: gauge
+      - name: mos_cpu_temperature_main_celsius
+        help: Main CPU temperature in celsius from /system/load.
+        value_path: temperature.main
+        value_type: gauge
+      - name: mos_cpu_temperature_max_celsius
+        help: Max CPU temperature in celsius from /system/load.
+        value_path: temperature.max
+        value_type: gauge
+      - name: mos_cpu_temperature_min_celsius
+        help: Min CPU temperature in celsius from /system/load.
+        value_path: temperature.min
+        value_type: gauge
+      - name: mos_memory_installed_bytes
+        help: Installed memory in bytes from /system/load.
+        value_path: memory.installed
+        value_type: gauge
+      - name: mos_memory_total_bytes
+        help: Total usable memory in bytes from /system/load.
+        value_path: memory.total
+        value_type: gauge
+      - name: mos_memory_free_bytes
+        help: Free memory in bytes from /system/load.
+        value_path: memory.free
+        value_type: gauge
+      - name: mos_memory_used_bytes
+        help: Used memory in bytes from /system/load.
+        value_path: memory.used
+        value_type: gauge
+      - name: mos_memory_reserved_bytes
+        help: Reserved memory in bytes from /system/load.
+        value_path: memory.reserved
+        value_type: gauge
+      - name: mos_swap_total_bytes
+        help: Total swap in bytes from /system/load.
+        value_path: swap.total
+        value_type: gauge
+      - name: mos_swap_used_bytes
+        help: Used swap in bytes from /system/load.
+        value_path: swap.used
+        value_type: gauge
+      - name: mos_swap_available_bytes
+        help: Available swap in bytes from /system/load.
+        value_path: swap.available
+        value_type: gauge
+
+  - name: cpu_cores
+    path: /system/load
+    method: GET
+    items_path: cpu.cores
+    metrics:
+      - name: mos_cpu_core_load_percent
+        help: Per-core CPU load percentage from /system/load.
+        value_path: load.total
+        value_type: gauge
+        labels:
+          - name: core
+            path: number
+          - name: physical_core
+            path: physicalCoreNumber
+          - name: architecture
+            path: coreArchitecture
+      - name: mos_cpu_core_temperature_celsius
+        help: Per-core CPU temperature from /system/load.
+        value_path: temperature
+        value_type: gauge
+        labels:
+          - name: core
+            path: number
+          - name: physical_core
+            path: physicalCoreNumber
+          - name: architecture
+            path: coreArchitecture
+
+  - name: network_load
+    path: /system/load
+    method: GET
+    items_path: network.interfaces
+    metrics:
+      - name: mos_network_rx_bytes_total
+        help: Received bytes per interface from /system/load.
+        value_path: statistics.rx.bytes
+        value_type: counter
+        labels:
+          - name: iface
+            path: interface
+          - name: iftype
+            path: type
+          - name: state
+            path: state
+      - name: mos_network_tx_bytes_total
+        help: Transmitted bytes per interface from /system/load.
+        value_path: statistics.tx.bytes
+        value_type: counter
+        labels:
+          - name: iface
+            path: interface
+          - name: iftype
+            path: type
+          - name: state
+            path: state
+      - name: mos_network_rx_packets_total
+        help: Received packets per interface from /system/load.
+        value_path: statistics.rx.packets
+        value_type: counter
+        labels:
+          - name: iface
+            path: interface
+          - name: iftype
+            path: type
+          - name: state
+            path: state
+      - name: mos_network_tx_packets_total
+        help: Transmitted packets per interface from /system/load.
+        value_path: statistics.tx.packets
+        value_type: counter
+        labels:
+          - name: iface
+            path: interface
+          - name: iftype
+            path: type
+          - name: state
+            path: state
+      - name: mos_network_rx_errors_total
+        help: Receive errors per interface from /system/load.
+        value_path: statistics.rx.errors
+        value_type: counter
+        labels:
+          - name: iface
+            path: interface
+          - name: iftype
+            path: type
+          - name: state
+            path: state
+      - name: mos_network_tx_errors_total
+        help: Transmit errors per interface from /system/load.
+        value_path: statistics.tx.errors
+        value_type: counter
+        labels:
+          - name: iface
+            path: interface
+          - name: iftype
+            path: type
+          - name: state
+            path: state
+      - name: mos_network_rx_dropped_total
+        help: Dropped RX packets per interface from /system/load.
+        value_path: statistics.rx.dropped
+        value_type: counter
+        labels:
+          - name: iface
+            path: interface
+          - name: iftype
+            path: type
+          - name: state
+            path: state
+      - name: mos_network_tx_dropped_total
+        help: Dropped TX packets per interface from /system/load.
+        value_path: statistics.tx.dropped
+        value_type: counter
+        labels:
+          - name: iface
+            path: interface
+          - name: iftype
+            path: type
+          - name: state
+            path: state
+      - name: mos_network_rx_speed_bytes_per_second
+        help: Current receive speed per interface from /system/load.
+        value_path: statistics.rx.speed_bps
+        value_type: gauge
+        labels:
+          - name: iface
+            path: interface
+          - name: iftype
+            path: type
+          - name: state
+            path: state
+      - name: mos_network_tx_speed_bytes_per_second
+        help: Current transmit speed per interface from /system/load.
+        value_path: statistics.tx.speed_bps
+        value_type: gauge
+        labels:
+          - name: iface
+            path: interface
+          - name: iftype
+            path: type
+          - name: state
+            path: state
+
+  - name: system_memory
+    path: /system/memory
+    method: GET
+    metrics:
+      - name: mos_memory_detailed_total_bytes
+        help: Total memory in bytes from /system/memory.
+        value_path: memory.total
+        value_type: gauge
+      - name: mos_memory_detailed_free_bytes
+        help: Free memory in bytes from /system/memory.
+        value_path: memory.free
+        value_type: gauge
+      - name: mos_memory_detailed_available_bytes
+        help: Available memory in bytes from /system/memory.
+        value_path: memory.available
+        value_type: gauge
+      - name: mos_memory_detailed_used_bytes
+        help: Dirty used memory in bytes from /system/memory.
+        value_path: memory.used.total
+        value_type: gauge
+      - name: mos_memory_detailed_actually_used_bytes
+        help: Actually used memory in bytes from /system/memory.
+        value_path: memory.used.actuallyUsed
+        value_type: gauge
+      - name: mos_memory_detailed_dirty_caches_bytes
+        help: Dirty caches memory in bytes from /system/memory.
+        value_path: memory.used.dirtyCaches
+        value_type: gauge
+      - name: mos_memory_used_percent
+        help: Used memory percentage from /system/memory.
+        value_path: memory.percentage.used
+        value_type: gauge
+      - name: mos_memory_actually_used_percent
+        help: Actually used memory percentage from /system/memory.
+        value_path: memory.percentage.actuallyUsed
+        value_type: gauge
+      - name: mos_memory_dirty_caches_percent
+        help: Dirty cache percentage from /system/memory.
+        value_path: memory.percentage.dirtyCaches
+        value_type: gauge
+      - name: mos_swap_detailed_total_bytes
+        help: Total swap bytes from /system/memory.
+        value_path: swap.total
+        value_type: gauge
+      - name: mos_swap_detailed_used_bytes
+        help: Used swap bytes from /system/memory.
+        value_path: swap.used
+        value_type: gauge
+      - name: mos_swap_detailed_available_bytes
+        help: Available swap bytes from /system/memory.
+        value_path: swap.available
+        value_type: gauge
+      - name: mos_swap_used_percent
+        help: Swap usage percentage from /system/memory.
+        value_path: swap.percentage
+        value_type: gauge
+
+  - name: network_interfaces
+    path: /mos/system/network/interfaces
+    method: GET
+    items_path: .
+    metrics:
+      - name: mos_network_interface_speed_mbps
+        help: Link speed in Mbps from /mos/system/network/interfaces.
+        value_path: speed
+        value_type: gauge
+        labels:
+          - name: iface
+            path: name
+          - name: link_state
+            path: link_state
+          - name: adapter
+            path: adapter
+
+  - name: disks
+    path: /disks
+    method: GET
+    items_path: .
+    metrics:
+      - name: mos_disk_size_bytes
+        help: Raw disk size in bytes from /disks.
+        value_path: size
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: name
+          - name: disk_type
+            path: type
+          - name: model
+            path: model
+      - name: mos_disk_partition_count
+        help: Number of partitions reported for the disk.
+        value_path: partitions[*]
+        aggregate: count
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: name
+          - name: disk_type
+            path: type
+      - name: mos_disk_mounted_partitions
+        help: Number of mounted partitions reported for the disk.
+        value_path: partitions[*].status
+        aggregate: count
+        filter_path: mounted
+        filter_equals: "true"
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: name
+          - name: disk_type
+            path: type
+      - name: mos_disk_total_space_bytes
+        help: Sum of mounted partition total space per disk from /disks.
+        value_path: partitions[*].status.totalSpace
+        aggregate: sum
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: name
+          - name: disk_type
+            path: type
+      - name: mos_disk_used_space_bytes
+        help: Sum of mounted partition used space per disk from /disks.
+        value_path: partitions[*].status.usedSpace
+        aggregate: sum
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: name
+          - name: disk_type
+            path: type
+      - name: mos_disk_free_space_bytes
+        help: Sum of mounted partition free space per disk from /disks.
+        value_path: partitions[*].status.freeSpace
+        aggregate: sum
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: name
+          - name: disk_type
+            path: type
+      - name: mos_disk_rotational
+        help: 1 for rotational disks, 0 for non-rotational disks.
+        value_path: rotational
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: name
+          - name: disk_type
+            path: type
+      - name: mos_disk_removable
+        help: 1 for removable disks, 0 for fixed disks.
+        value_path: removable
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: name
+          - name: disk_type
+            path: type
+      - name: mos_disk_smart_warning
+        help: 1 if the disk reports a SMART warning via /disks.
+        value_path: smartWarning
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: name
+          - name: disk_type
+            path: type
+
+  - name: disk_smart_summary
+    path: /disks/{device}/smart
+    discovery_path: /disks
+    discovery_items_path: .
+    path_params:
+      - name: device
+        path: device
+    method: GET
+    metrics:
+      - name: mos_disk_smart_detail_warning
+        help: 1 if the disk SMART detail endpoint reports a warning.
+        value_path: warning
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: deviceName
+          - name: disk_type
+            path: diskType
+          - name: model
+            path: model
+      - name: mos_disk_smart_sleeping
+        help: 1 if the disk was sleeping when SMART data was queried.
+        value_path: sleeping
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: deviceName
+          - name: disk_type
+            path: diskType
+      - name: mos_disk_smart_temperature_current_celsius
+        help: Current SMART temperature in celsius.
+        value_path: temperature.current
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: deviceName
+          - name: disk_type
+            path: diskType
+      - name: mos_disk_smart_power_on_hours
+        help: SMART power-on hours for the disk.
+        value_path: powerOnHours
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: deviceName
+          - name: disk_type
+            path: diskType
+      - name: mos_disk_smart_power_cycle_count
+        help: SMART power cycle count for the disk.
+        value_path: powerCycleCount
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: deviceName
+          - name: disk_type
+            path: diskType
+      - name: mos_disk_smart_error_count
+        help: SMART error count for the disk when reported by MOS.
+        value_path: errorCount
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: deviceName
+          - name: disk_type
+            path: diskType
+      - name: mos_disk_smart_attributes_total
+        help: Number of SMART attributes returned for the disk.
+        value_path: attributes[*]
+        aggregate: count
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: deviceName
+          - name: disk_type
+            path: diskType
+
+  - name: disk_smart_attributes
+    path: /disks/{device}/smart
+    discovery_path: /disks
+    discovery_items_path: .
+    path_params:
+      - name: device
+        path: device
+    method: GET
+    items_path: attributes
+    metrics:
+      - name: mos_disk_smart_attribute_raw_value
+        help: SMART raw value per attribute returned by /disks/{device}/smart.
+        value_path: rawValue
+        value_type: gauge
+        labels:
+          - name: device
+            path: device
+          - name: disk_name
+            path: deviceName
+          - name: disk_type
+            path: diskType
+          - name: attribute_id
+            path: id
+          - name: attribute_name
+            path: name
+          - name: status
+            path: status
+
+  - name: pools
+    path: /pools
+    method: GET
+    items_path: .
+    metrics:
+      - name: mos_pool_mounted
+        help: 1 if the pool is mounted.
+        value_path: status.mounted
+        value_type: gauge
+        labels:
+          - name: pool_id
+            path: id
+          - name: pool_name
+            path: name
+          - name: pool_type
+            path: type
+          - name: health
+            path: status.health
+      - name: mos_pool_total_bytes
+        help: Total pool size in bytes.
+        value_path: status.totalSpace
+        value_type: gauge
+        labels:
+          - name: pool_id
+            path: id
+          - name: pool_name
+            path: name
+          - name: pool_type
+            path: type
+      - name: mos_pool_used_bytes
+        help: Used pool size in bytes.
+        value_path: status.usedSpace
+        value_type: gauge
+        labels:
+          - name: pool_id
+            path: id
+          - name: pool_name
+            path: name
+          - name: pool_type
+            path: type
+      - name: mos_pool_free_bytes
+        help: Free pool size in bytes.
+        value_path: status.freeSpace
+        value_type: gauge
+        labels:
+          - name: pool_id
+            path: id
+          - name: pool_name
+            path: name
+          - name: pool_type
+            path: type
+      - name: mos_pool_usage_percent
+        help: Pool usage percentage.
+        value_path: status.usagePercent
+        value_type: gauge
+        labels:
+          - name: pool_id
+            path: id
+          - name: pool_name
+            path: name
+          - name: pool_type
+            path: type
+          - name: health
+            path: status.health
+      - name: mos_pool_parity_operation
+        help: 1 if a parity operation is active for the pool.
+        value_path: status.parity_operation
+        value_type: gauge
+        labels:
+          - name: pool_id
+            path: id
+          - name: pool_name
+            path: name
+          - name: pool_type
+            path: type
+
+  - name: docker_summary
+    path: /docker/containers/json?all=true
+    method: GET
+    metrics:
+      - name: mos_docker_containers_total
+        help: Total number of Docker containers known to MOS.
+        value_path: .
+        aggregate: count
+        value_type: gauge
+      - name: mos_docker_containers_running
+        help: Number of running Docker containers.
+        value_path: .
+        aggregate: count
+        filter_path: State
+        filter_equals: running
+        value_type: gauge
+
+  - name: lxc_summary
+    path: /lxc/containers/usage
+    method: GET
+    metrics:
+      - name: mos_lxc_containers_total
+        help: Total number of LXC containers known to MOS.
+        value_path: .
+        aggregate: count
+        value_type: gauge
+      - name: mos_lxc_containers_running
+        help: Number of running LXC containers.
+        value_path: .
+        aggregate: count
+        filter_path: state
+        filter_equals: running
+        value_type: gauge
+
+  - name: vm_summary
+    path: /vm/machines/usage
+    method: GET
+    metrics:
+      - name: mos_vm_total
+        help: Total number of virtual machines known to MOS.
+        value_path: .
+        aggregate: count
+        value_type: gauge
+      - name: mos_vm_running
+        help: Number of running virtual machines.
+        value_path: .
+        aggregate: count
+        filter_path: state
+        filter_equals: running
+        value_type: gauge

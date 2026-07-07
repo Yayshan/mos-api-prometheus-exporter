@@ -1,0 +1,21 @@
+# Optional override file. Only set values you want to change from the built-in MOS defaults.
+# Mount it into the container and point MOS_EXPORTER_OVERRIDE_CONFIG to it.
+
+poll_interval: 30s
+static_labels:
+  instance: mos-backup
+  site: lab
+
+enabled_targets:
+  - system_load
+  - cpu_cores
+  - network_load
+  - system_memory
+  - network_interfaces
+  - disks
+  - disk_smart_summary
+  - disk_smart_attributes
+
+# Example for adding or overriding config values later:
+# tls:
+#   insecure_skip_verify: true

@@ -1,0 +1,8 @@
+.git
+.github
+bin
+*.log
+*.tmp
+README.md
+mos-exporter
+mos-exporter-local
